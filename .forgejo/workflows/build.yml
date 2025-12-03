@@ -6,14 +6,15 @@ on:
 
 jobs:
   build:
-    runs-on: docker-build
+    runs-on: docker-build  # deve bater exatamente com o label do runner-build
     steps:
       - uses: actions/checkout@v3
       - name: Build
         run: echo "Rodando build..."
 
   deploy:
-    runs-on: docker-deploy
+    runs-on: docker-deploy  # deve bater exatamente com o label do runner-deploy
+    needs: build             # deploy só roda depois do build
     steps:
       - name: Deploy
         run: echo "Rodando deploy..."

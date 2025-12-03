@@ -1,10 +1,12 @@
+version: "3.8"
+
 networks:
   forgejo:
     external: false
- 
+
 services:
   server:
-    image: codeberg.org/forgejo/forgejo:13
+    image: codeberg.org/forgejo/forgejo:13.0.3
     container_name: forgejo
     environment:
       - FORGEJO_database_DB_TYPE=postgres
@@ -35,21 +37,21 @@ services:
       - forgejo
     volumes:
       - ./postgres:/var/lib/postgresql/data
- 
+
   runner-build:
-    image: gitea/act_runner:latest
+    image: gitea/act_runner:0.2.8
     container_name: runner-build
     restart: unless-stopped
     environment:
       - GITEA_INSTANCE_URL=http://host.docker.internal:3000
       - GITEA_RUNNER_REGISTRATION_TOKEN=fswXKlHlwYbz65B7osJQquKKn9GZRIkt1679RA69
       - GITEA_RUNNER_NAME=runner-build
-      - GITEA_RUNNER_LABELS=build
+      - GITEA_RUNNER_LABELS=docker-build
     volumes:
       - ./data_runner_build:/data
       - /var/run/docker.sock:/var/run/docker.sock
     command: ["daemon"]
- 
+
   runner-deploy:
     image: gitea/act_runner:latest
     container_name: runner-deploy
@@ -58,7 +60,7 @@ services:
       - GITEA_INSTANCE_URL=http://host.docker.internal:3000
       - GITEA_RUNNER_REGISTRATION_TOKEN=YejCfQVJhMLP1VuXxGiygslakXlnbdbZZ5agRUf0
       - GITEA_RUNNER_NAME=runner-deploy
-      - GITEA_RUNNER_LABELS=deploy
+      - GITEA_RUNNER_LABELS=docker-deploy
     volumes:
       - ./data_runner_deploy:/data
       - /var/run/docker.sock:/var/run/docker.sock
