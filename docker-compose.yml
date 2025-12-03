@@ -25,6 +25,11 @@ services:
       - "3000:3000"
     depends_on:
       - db_forgejo
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 5s
+      retries: 20
+      start_period: 10s
 
   db_forgejo:
     image: postgres:14
@@ -42,8 +47,11 @@ services:
     image: gitea/act_runner:0.2.8
     container_name: runner-build
     restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
     environment:
-      - GITEA_INSTANCE_URL=http://host.docker.internal:3000
+      - GITEA_INSTANCE_URL=http://server:3000
       - GITEA_RUNNER_REGISTRATION_TOKEN=fswXKlHlwYbz65B7osJQquKKn9GZRIkt1679RA69
       - GITEA_RUNNER_NAME=runner-build
       - GITEA_RUNNER_LABELS=docker-build
@@ -53,11 +61,14 @@ services:
     command: ["daemon"]
 
   runner-deploy:
-    image: gitea/act_runner:latest
+    image: gitea/act_runner:0.2.8
     container_name: runner-deploy
     restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
     environment:
-      - GITEA_INSTANCE_URL=http://host.docker.internal:3000
+      - GITEA_INSTANCE_URL=http://server:3000
       - GITEA_RUNNER_REGISTRATION_TOKEN=YejCfQVJhMLP1VuXxGiygslakXlnbdbZZ5agRUf0
       - GITEA_RUNNER_NAME=runner-deploy
       - GITEA_RUNNER_LABELS=docker-deploy

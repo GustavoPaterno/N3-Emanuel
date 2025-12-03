@@ -7,6 +7,5 @@
   "address": "http://host.docker.internal:3000",
   "labels": [
     "docker-deploy:host"
-  ],
-  "ephemeral": false
+  ]
 }
