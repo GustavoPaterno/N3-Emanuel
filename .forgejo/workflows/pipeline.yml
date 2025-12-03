@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: runner-deploy  # deve bater exatamente com o label do runner-build
+    runs-on: docker-deploy  # deve bater exatamente com o label do runner-build
     steps:
       - uses: actions/checkout@v3
       - name: Build
