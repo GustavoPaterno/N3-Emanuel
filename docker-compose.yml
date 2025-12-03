@@ -8,6 +8,8 @@ services:
   server:
     image: codeberg.org/forgejo/forgejo:13.0.3
     container_name: forgejo
+    networks:
+      - forgejo
     environment:
       - FORGEJO_database_DB_TYPE=postgres
       - FORGEJO_database_HOST=db_forgejo:5432
@@ -15,8 +17,6 @@ services:
       - FORGEJO_database_USER=forgejo
       - FORGEJO_database_PASSWD=forgejo
     restart: always
-    networks:
-      - forgejo
     volumes:
       - ./forgejo:/data
       - /etc/timezone:/etc/timezone:ro
@@ -25,11 +25,6 @@ services:
       - "3000:3000"
     depends_on:
       - db_forgejo
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
-      interval: 5s
-      retries: 20
-      start_period: 10s
 
   db_forgejo:
     image: postgres:14
@@ -44,34 +39,32 @@ services:
       - ./postgres:/var/lib/postgresql/data
 
   runner-build:
-    image: gitea/act_runner:0.2.8
+    image: gitea/act_runner:latest
+    networks:
+      - forgejo
     container_name: runner-build
     restart: unless-stopped
-    depends_on:
-      server:
-        condition: service_healthy
     environment:
-      - GITEA_INSTANCE_URL=http://server:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=fswXKlHlwYbz65B7osJQquKKn9GZRIkt1679RA69
-      - GITEA_RUNNER_NAME=runner-build
-      - GITEA_RUNNER_LABELS=docker-build
+      - FORGEJO_INSTANCE_URL=${FORGEJO_INSTANCE_URL}
+      - FORGEJO_RUNNER_REGISTRATION_TOKEN=${FORGEJO_RUNNER_BUILD_REGISTRATION_TOKEN}
+      - FORGEJO_RUNNER_NAME=${FORGEJO_RUNNER_BUILD_NAME}
+      - FORGEJO_RUNNER_LABELS=${FORGEJO_RUNNER_BUILD_LABELS}
     volumes:
       - ./data_runner_build:/data
       - /var/run/docker.sock:/var/run/docker.sock
     command: ["daemon"]
 
   runner-deploy:
-    image: gitea/act_runner:0.2.8
+    image: gitea/act_runner:latest
+    networks:
+      - forgejo
     container_name: runner-deploy
     restart: unless-stopped
-    depends_on:
-      server:
-        condition: service_healthy
     environment:
-      - GITEA_INSTANCE_URL=http://server:3000
-      - GITEA_RUNNER_REGISTRATION_TOKEN=YejCfQVJhMLP1VuXxGiygslakXlnbdbZZ5agRUf0
-      - GITEA_RUNNER_NAME=runner-deploy
-      - GITEA_RUNNER_LABELS=docker-deploy
+      - FORGEJO_INSTANCE_URL=${FORGEJO_INSTANCE_URL}
+      - FORGEJO_RUNNER_REGISTRATION_TOKEN=${FORGEJO_RUNNER_DEPLOY_REGISTRATION_TOKEN}
+      - FORGEJO_RUNNER_NAME=${FORGEJO_RUNNER_DEPLOY_NAME}
+      - FORGEJO_RUNNER_LABELS=${FORGEJO_RUNNER_DEPLOY_LABELS}
     volumes:
       - ./data_runner_deploy:/data
       - /var/run/docker.sock:/var/run/docker.sock
