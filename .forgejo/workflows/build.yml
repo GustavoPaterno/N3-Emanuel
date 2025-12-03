@@ -6,15 +6,14 @@ on:
 
 jobs:
   build:
-    runs-on: build
+    runs-on: docker-build
     steps:
       - uses: actions/checkout@v3
       - name: Build
         run: echo "Rodando build..."
 
   deploy:
-    runs-on: deploy
-    needs: build
+    runs-on: docker-deploy
     steps:
       - name: Deploy
         run: echo "Rodando deploy..."
